@@ -20,20 +20,18 @@
 
 ابزارهای کدنویسی مبتنی بر ایجنت مثل **Antigravity**، **Codex** و **Claude Code** برای جلو بردن پروژه‌ها عالی‌اند، اما چه در پلن رایگان و چه در پلن پرو خیلی سریع به محدودیت مصرف می‌خورند.
 
-با **`mcpx`** می‌توانید برای هر پروژه لوکال خودتان (مثل لاراول، ری‌اکت، وردپرس، Node، پایتون یا WSL + Sail) یک اندپوینت **MCP** امن روی **Tailscale Funnel** بسازید و آن را مستقیم به **Gemini**، **ChatGPT**، **Claude** یا هر چت هوش مصنوعی سازگار با MCP وصل کنید. این‌طوری می‌توانید بدون درگیر شدن با محدودیت‌های سخت ایجنت‌ها، مستقیم از داخل چت فایل‌ها را بخوانید و ویرایش کنید، کد را جستجو کنید، `git diff` بگیرید و تست‌ها و دستورات مجاز را اجرا کنید.
-
-از آنجا که چت‌های ابری مثل Gemini، ChatGPT و Claude برای دسترسی به سیستم شما به یک آدرس HTTPS عمومی نیاز دارند، روش اصلی کار با `mcpx` استفاده از **Tailscale Funnel** است (حالت‌های `local` و `custom` فقط برای کاربران پیشرفته یا تست لوکال در دسترس هستند).
+با <code dir="ltr">mcpx</code> می‌توانید برای هر پروژه لوکال خودتان (لاراول، ری‌اکت، وردپرس، Node، پایتون یا WSL همراه با Sail) یک اندپوینت **MCP** امن روی **Tailscale Funnel** بسازید و آن را مستقیم به **Gemini**، **ChatGPT**، **Claude** یا هر چت هوش مصنوعی سازگار با MCP وصل کنید. این‌طوری می‌توانید مستقیم از داخل چت فایل‌ها را بخوانید و ویرایش کنید، کد را جستجو کنید، <code dir="ltr">git diff</code> بگیرید و تست‌ها و دستورات مجاز را اجرا کنید.
 
 ---
 
 ## پیش‌نیازها
 
 - نسخه ۲۰ یا بالاتر **Node.js**
-- **اختیاری:** نصب [Tailscale](https://tailscale.com/download) (فقط در صورت استفاده از Tailscale Funnel)
+- **[Tailscale](https://tailscale.com/download)** — برای رساندن چت‌های ابری مثل Gemini، ChatGPT و Claude به سیستم لوکال شما از طریق HTTPS عمومی **لازم است** (خودکار نصب نمی‌شود).
 
 ## نصب
 
-هیچ اسکریپت `postinstall` وجود ندارد و Tailscale هرگز به‌صورت خودکار دانلود یا نصب نمی‌شود.
+این پکیج هیچ اسکریپت نصب خودکاری ندارد و Tailscale را بدون اجازه شما دانلود یا نصب نمی‌کند.
 
 </div>
 
@@ -43,7 +41,7 @@ npm install -g @mehrh/mcpx
 
 <div dir="rtl">
 
-تمام تنظیمات و داده‌های کاربر خارج از پوشه پکیج و در مسیر خانگی `~/.mcpx/` ذخیره می‌شود (با متغیر محیطی `MCPX_HOME` قابل تغییر است):
+تمام تنظیمات و داده‌های کاربر خارج از پوشه پکیج و در مسیر <code dir="ltr">~/.mcpx/</code> ذخیره می‌شود (با متغیر محیطی <code dir="ltr">MCPX_HOME</code> قابل تغییر است):
 
 </div>
 
@@ -59,7 +57,7 @@ npm install -g @mehrh/mcpx
 
 <div dir="rtl">
 
-روی لینوکس و WSL 2 دسترسی پوشه‌ها روی `0700` و فایل‌های کانفیگ و کلید روی `0600` قرار می‌گیرد. روی ویندوز محدودسازی دسترسی با `icacls` به‌صورت بهترین تلاش و بدون ایجاد خطا انجام می‌شود.
+روی لینوکس و WSL 2 دسترسی پوشه‌ها روی <code dir="ltr">0700</code> و فایل‌های کانفیگ و کلید روی <code dir="ltr">0600</code> قرار می‌گیرد. روی ویندوز محدودسازی دسترسی با <code dir="ltr">icacls</code> انجام می‌شود و هیچ خطایی در استارتاپ ایجاد نمی‌کند.
 
 ---
 
@@ -67,7 +65,7 @@ npm install -g @mehrh/mcpx
 
 ### ۱. راه‌اندازی اولیه
 
-یک بار دستور زیر را در هر مسیری اجرا کنید تا فایل `~/.mcpx/config.json` ساخته شود. این ویزارد حالت دسترسی، پورت، پروکسی خروجی و وضعیت Tailscale را بررسی می‌کند و اگر Tailscale نصب یا لاگین نبود، فقط با تأیید صریح شما (`y/N`) دستور نصب یا لاگین را اجرا می‌کند.
+یک بار دستور زیر را در هر مسیری اجرا کنید تا فایل <code dir="ltr">~/.mcpx/config.json</code> ساخته شود. این ویزارد حالت اجرا، پورت، پروکسی خروجی و وضعیت نصب و لاگین Tailscale را بررسی می‌کند و اگر Tailscale نصب یا لاگین نبود، فقط با تأیید صریح شما دستور نصب یا لاگین را اجرا می‌کند.
 
 </div>
 
@@ -77,7 +75,7 @@ mcpx init
 
 <div dir="rtl">
 
-حالت غیرتعاملی (برای اجرای لوکال بدون Tailscale):
+حالت غیرتعاملی (مناسب اسکریپت یا تست لوکال):
 
 </div>
 
@@ -89,7 +87,7 @@ mcpx init --non-interactive --mode local --proxy none --port 8787
 
 ### ۲. بررسی سلامت سیستم
 
-این دستور نسخه Node، اعتبار کانفیگ و رجیستری، پرمیشن کلیدها، اتصال خروجی HTTPS خود Node (جدا از `tailscaled`)، وضعیت Tailscale و سلامت هاب لوکال را جداگانه بررسی می‌کند.
+این دستور نسخه Node، اعتبار کانفیگ و رجیستری، پرمیشن کلیدها، اتصال خروجی HTTPS خود Node (جدا از وضعیت <code dir="ltr">tailscaled</code>)، وضعیت Tailscale و سلامت هاب لوکال را به‌صورت مجزا بررسی می‌کند.
 
 </div>
 
@@ -101,7 +99,7 @@ mcpx doctor
 
 ### ۳. ثبت پروژه
 
-داخل پوشه هر پروژه دستور `add` را اجرا کنید. توکن نمایش‌داده‌شده را همان لحظه ذخیره کنید؛ تنها هش SHA-256 آن نگهداری می‌شود.
+داخل پوشه هر پروژه دستور <code dir="ltr">add</code> را اجرا کنید. توکن نمایش‌داده‌شده را همان لحظه ذخیره کنید؛ تنها هش SHA-256 آن نگهداری می‌شود.
 
 </div>
 
@@ -126,7 +124,7 @@ mcpx add . --name temp-review --perms read --ttl 4
 </div>
 
 ```bash
-# Start Hub (and enable Tailscale Funnel when mode is "tailscale")
+# Start Hub and enable Tailscale Funnel
 mcpx up
 
 # Start local Hub only (without touching Tailscale)
@@ -140,12 +138,12 @@ mcpx down
 
 ### ۵. اتصال به Gemini، ChatGPT یا Claude
 
-آدرس اندپوینت نمایش‌داده‌شده در `mcpx add` یا `mcpx list` را به‌عنوان کانکتور MCP از راه دور در چت هوش مصنوعی وارد کنید:
+آدرس اندپوینت نمایش‌داده‌شده در <code dir="ltr">mcpx add</code> یا <code dir="ltr">mcpx list</code> را به‌عنوان کانکتور MCP از راه دور در چت هوش مصنوعی وارد کنید:
 
-- آدرس اندپوینت به‌شکل `https://<your-tailnet-host>/mcp/<slug>` است.
-- احراز هویت از طریق هدر `Authorization: Bearer <token>`، هدر `X-API-Key` یا جریان OAuth 2.1 انجام می‌شود.
+- آدرس اندپوینت: <code dir="ltr">https://&lt;your-tailnet-host&gt;/mcp/&lt;slug&gt;</code>
+- احراز هویت: هدر <code dir="ltr">Authorization: Bearer &lt;token&gt;</code>، هدر <code dir="ltr">X-API-Key</code> یا جریان OAuth 2.1
 
-بعد از اتصال، چت شما می‌تواند فایل‌های پروژه را بخواند و ویرایش کند، در کد جستجو کند، `git diff` بگیرد و تست‌ها و دستورات مجاز (مثل `php artisan test`، `npm test` یا `pytest`) را اجرا کند.
+بعد از اتصال، چت شما می‌تواند فایل‌های پروژه را بخواند و ویرایش کند، در کد جستجو کند، <code dir="ltr">git diff</code> بگیرد و تست‌ها و دستورات مجاز مثل <code dir="ltr">php artisan test</code>، <code dir="ltr">npm test</code> یا <code dir="ltr">pytest</code> را اجرا کند.
 
 تست سلامت سرویس:
 
@@ -182,33 +180,33 @@ flowchart LR
 
 روی هر سیستم فقط یک هاب کافی است:
 
-- **کاربران ویندوز همراه با WSL:** پکیج `@mehrh/mcpx` را فقط یک بار به‌صورت سراسری روی ویندوز نصب کنید و داخل WSL نسخه دوم نصب نکنید. پروژه‌های WSL را از ویندوز با فلگ `--wsl` ثبت کنید.
-- **کاربران لینوکس یا WSL مستقل:** پکیج را داخل همان محیط لینوکس نصب کرده و پروژه‌ها را مستقیم با `mcpx add .` اضافه کنید.
-- **نکته تداخل PATH در WSL:** چون WSL به‌صورت پیش‌فرض مسیر `PATH` ویندوز را می‌خواند، ممکن است شیم ویندوزی `mcpx` داخل شل WSL دیده شود. هنگام مدیریت هاب ویندوزی، دستورات را در PowerShell یا CMD اجرا کنید. ابزار در WSL 2 هر دو باینری `tailscale` و `tailscale.exe` را خودکار تشخیص می‌دهد.
+- **کاربران ویندوز همراه با WSL:** پکیج <code dir="ltr">@mehrh/mcpx</code> را فقط یک بار به‌صورت سراسری روی ویندوز نصب کنید و داخل WSL نسخه دوم نصب نکنید. پروژه‌های WSL را از ویندوز با فلگ <code dir="ltr">--wsl</code> ثبت کنید.
+- **کاربران لینوکس یا WSL مستقل:** پکیج را داخل همان محیط لینوکس نصب کرده و پروژه‌ها را مستقیم با <code dir="ltr">mcpx add .</code> اضافه کنید.
+- **نکته تداخل PATH در WSL:** چون WSL به‌صورت پیش‌فرض مسیر <code dir="ltr">PATH</code> ویندوز را می‌خواند، ممکن است شیم ویندوزی <code dir="ltr">mcpx</code> داخل شل WSL دیده شود. هنگام مدیریت هاب ویندوزی، دستورات را در PowerShell یا CMD اجرا کنید. ابزار در WSL 2 هر دو باینری <code dir="ltr">tailscale</code> و <code dir="ltr">tailscale.exe</code> را خودکار تشخیص می‌دهد.
 
 ---
 
 ## حالت‌های دسترسی
 
-مقدار `mode` در فایل `~/.mcpx/config.json` مشخص می‌کند هاب چطور در دسترس باشد:
+مقدار <code dir="ltr">mode</code> در فایل <code dir="ltr">~/.mcpx/config.json</code> مشخص می‌کند هاب چطور در دسترس باشد:
 
-| حالت | توضیح | احراز هویت پیش‌فرض |
+| حالت | توضیح | احراز هویت |
 | --- | --- | --- |
-| `tailscale` | پیش‌فرض. انتشار اختیاری روی HTTPS با Tailscale Funnel (پورت `443`، `8443` یا `10000`). | الزامی و فعال |
-| `local` | فقط روی `127.0.0.1` بدون نیاز به Tailscale. | فعال (قابل تنظیم) |
-| `custom` | پشت ریورس‌پروکسی اختصاصی (Nginx، Caddy، Cloudflare Tunnel و...). | الزامی و فعال |
+| <code dir="ltr">tailscale</code> | پیش‌فرض و روش اصلی. انتشار روی HTTPS عمومی با Tailscale Funnel روی پورت‌های ۴۴۳، ۸۴۴۳ یا ۱۰۰۰۰. | الزامی و فعال |
+| <code dir="ltr">local</code> | فقط روی لوکال‌هاست برای تست داخلی روی سیستم خودتان. | فعال (قابل تنظیم) |
+| <code dir="ltr">custom</code> | پیشرفته: اجرا پشت ریورس‌پروکسی اختصاصی مثل Nginx، Caddy یا Cloudflare Tunnel. | الزامی و فعال |
 
 ---
 
 ## تنظیمات پروکسی خروجی
 
-حالت پیش‌فرض اتصال مستقیم (`none`) است و به متغیرهای محیطی پروکسی سیستم (`HTTPS_PROXY`، `HTTP_PROXY` و `ALL_PROXY`) احترام می‌گذارد.
+حالت پیش‌فرض اتصال مستقیم (<code dir="ltr">none</code>) است و به متغیرهای محیطی پروکسی سیستم (<code dir="ltr">HTTPS_PROXY</code>، <code dir="ltr">HTTP_PROXY</code> و <code dir="ltr">ALL_PROXY</code>) احترام می‌گذارد.
 
 | مقدار | رفتار |
 | --- | --- |
-| `"none"` *(پیش‌فرض)* | اتصال مستقیم؛ در صورت تنظیم بودن پروکسی سیستم از آن استفاده می‌کند. |
-| `"http://127.0.0.1:PORT"` | استفاده صریح از پروکسی HTTP (نام کاربری و رمز در لاگ‌ها مخفی می‌شوند). |
-| `"auto"` | فقط با فعال‌سازی کاربر: پورت‌های رایج لوکال (`10808`، `7890` و `2080`) را بررسی می‌کند وگرنه به متغیر سیستم یا اتصال مستقیم برمی‌گردد. |
+| <code dir="ltr">none</code> | پیش‌فرض. اتصال مستقیم و احترام به متغیر پروکسی سیستم در صورت تنظیم بودن. |
+| <code dir="ltr">http://127.0.0.1:PORT</code> | استفاده صریح از پروکسی HTTP (نام کاربری و رمز در لاگ‌ها مخفی می‌شوند). |
+| <code dir="ltr">auto</code> | فقط با فعال‌سازی کاربر: پورت‌های رایج لوکال (۱۰۸۰۸، ۷۸۹۰ و ۲۰۸۰) را بررسی می‌کند. |
 
 </div>
 
@@ -220,7 +218,7 @@ mcpx config --proxy http://127.0.0.1:8080
 
 <div dir="rtl">
 
-در زمان اجرا، منبع دقیق پروکسی مؤثر به‌صورت شفاف چاپ می‌شود. دستور `mcpx doctor` نیز اتصال HTTPS خود Node را جدا از وضعیت `tailscaled` تست می‌کند.
+در زمان اجرا، منبع دقیق پروکسی مؤثر به‌صورت شفاف چاپ می‌شود. دستور <code dir="ltr">mcpx doctor</code> نیز اتصال HTTPS خود Node را جدا از وضعیت <code dir="ltr">tailscaled</code> تست می‌کند.
 
 ---
 
@@ -228,27 +226,27 @@ mcpx config --proxy http://127.0.0.1:8080
 
 | دستور | کاربرد |
 | --- | --- |
-| `mcpx init` | ویزارد راه‌اندازی اولیه `~/.mcpx/config.json`، پروکسی و بررسی اختیاری Tailscale |
-| `mcpx doctor` | بررسی Node، کانفیگ، پرمیشن کلیدها، اتصال خروجی HTTPS، Tailscale و سلامت هاب |
-| `mcpx add [dir]` | ثبت پروژه جدید با پشتیبانی از `-n`، `-w`، `-p`، `--perms`، `--no-sail` و `--ttl` |
-| `mcpx list [--json]` | نمایش لیست اندپوینت‌های ثبت‌شده (بدون توکن خام) |
-| `mcpx pause <slug>` | مسدودسازی موقت اندپوینت با خطای `403` |
-| `mcpx resume <slug>` | فعال‌سازی مجدد اندپوینت متوقف‌شده |
-| `mcpx rotate <slug>` | ساخت توکن جدید و ابطال فوری توکن قبلی |
-| `mcpx remove <slug>` | حذف اندپوینت از `registry.json` |
-| `mcpx config` | تغییر تنظیمات (`--port`، `--mode`، `--public-url`، `--proxy` و `--funnel-port`) |
-| `mcpx status` | نمایش وضعیت مد، پروکسی، Tailscale، آدرس عمومی و تعداد اندپوینت‌ها |
-| `mcpx up` | اجرای هاب (و فعال‌سازی Funnel در حالت `tailscale`) |
-| `mcpx down` | بستن دسترسی عمومی Tailscale Funnel |
-| `mcpx start` | اجرای فقط لوکال هاب بدون تغییر در Tailscale |
-| `mcpx logs [slug] [-n <count>]` | نمایش آخرین رکوردهای audit log |
-| `mcpx help [command]` | نمایش راهنمای کوتاه یا فلگ‌های یک دستور خاص |
+| <code dir="ltr">mcpx init</code> | ویزارد راه‌اندازی اولیه کانفیگ، پروکسی و بررسی Tailscale |
+| <code dir="ltr">mcpx doctor</code> | بررسی Node، کانفیگ، پرمیشن کلیدها، اتصال اینترنت، Tailscale و سلامت هاب |
+| <code dir="ltr">mcpx add [dir]</code> | ثبت پروژه جدید با پشتیبانی از نام دلخواه، WSL، پروفایل، سطح دسترسی و انقضا |
+| <code dir="ltr">mcpx list [--json]</code> | نمایش لیست اندپوینت‌های ثبت‌شده بدون نمایش توکن خام |
+| <code dir="ltr">mcpx pause &lt;slug&gt;</code> | مسدودسازی موقت یک اندپوینت |
+| <code dir="ltr">mcpx resume &lt;slug&gt;</code> | فعال‌سازی مجدد اندپوینت متوقف‌شده |
+| <code dir="ltr">mcpx rotate &lt;slug&gt;</code> | ساخت توکن جدید و ابطال فوری توکن قبلی |
+| <code dir="ltr">mcpx remove &lt;slug&gt;</code> | حذف اندپوینت از رجیستری |
+| <code dir="ltr">mcpx config</code> | تغییر پورت، حالت اجرا، آدرس عمومی و پروکسی |
+| <code dir="ltr">mcpx status</code> | نمایش حالت، پروکسی، وضعیت Tailscale، آدرس عمومی و تعداد اندپوینت‌ها |
+| <code dir="ltr">mcpx up</code> | اجرای هاب و فعال‌سازی Tailscale Funnel |
+| <code dir="ltr">mcpx down</code> | بستن دسترسی عمومی Tailscale Funnel |
+| <code dir="ltr">mcpx start</code> | اجرای فقط لوکال هاب بدون تغییر در Tailscale |
+| <code dir="ltr">mcpx logs [slug]</code> | نمایش آخرین رکوردهای لاگ رویدادها |
+| <code dir="ltr">mcpx help [command]</code> | نمایش راهنمای کوتاه یا فلگ‌های یک دستور خاص |
 
 ---
 
 ## اتصال به Google Search Console (اختیاری)
 
-با افزودن کلید JSON مربوط به Service Account گوگل می‌توانید آمار جستجو، بررسی ایندکس و سایت‌مپ را از طریق MCP مدیریت کنید. فایل کلید با پرمیشن محدود داخل `~/.mcpx/secrets/` کپی می‌شود.
+با افزودن کلید JSON مربوط به Service Account گوگل می‌توانید آمار جستجو، بررسی ایندکس و سایت‌مپ را از طریق MCP مدیریت کنید. فایل کلید با پرمیشن محدود داخل پوشه کلیدها کپی می‌شود.
 
 </div>
 
@@ -269,22 +267,22 @@ mcpx gsc-unlink my-app gsc-mysite
 
 در حالت Tailscale Funnel یا ریورس‌پروکسی عمومی، اندپوینت‌ها از اینترنت در دسترس هستند و کلاینت احراز هویت‌شده مطابق مجوز هر پروژه می‌تواند به فایل‌ها دسترسی داشته باشد یا دستورات مجاز را اجرا کند:
 
-- **احراز هویت پیش‌فرض:** دستور `mcpx up` در صورت غیرفعال بودن احراز هویت اجازه باز کردن Funnel را نمی‌دهد. توکن‌ها با SHA-256 هش و با `timingSafeEqual` بررسی می‌شوند و OAuth 2.1 (DCR + PKCE S256) نیز فعال است.
-- **حداقل دسترسی:** تا جای ممکن از دسترسی `read` یا `read,write` استفاده کنید و برای دسترسی‌های موقت از `--ttl` بهره ببرید.
-- **محافظت از اطلاعات حساس:** هرگز توکن‌ها، فایل‌های `~/.mcpx/config.json`، `~/.mcpx/registry.json`، `~/.mcpx/oauth.json` یا پوشه `~/.mcpx/secrets/` را منتشر نکنید. در صورت افشای توکن بلافاصله `mcpx rotate`، `mcpx pause` یا `mcpx down` را اجرا کنید.
-- **سندباکس فایل‌سیستم:** ریشه درایوها و WSL، پوشه `MCPX_HOME` و پکیج، مسیرهای مطلق، `..`، خروجی symlink، پوشه `.git/`، فایل‌های `.env` (به‌جز نمونه‌ها)، کلیدهای SSH و پسوندهای `.pem/.key/.pfx/.p12/.jks/.sqlite*` مسدود هستند.
-- **حذف ایمن:** ابزار `delete_file` به جای حذف دائمی، فایل را به `~/.mcpx/.trash/` منتقل می‌کند.
-- **کنترل ترمینال و نرخ درخواست:** دستورات با `shell: false`، بدون ارث‌بری متغیرهای محیطی اضافه و بر اساس لیست مجاز اجرا می‌شوند. محدودیت پیش‌فرض ۱۲۰ درخواست در دقیقه و ثبت کامل رویدادها در `~/.mcpx/logs/audit.jsonl` فعال است.
+- **احراز هویت پیش‌فرض:** دستور <code dir="ltr">mcpx up</code> در صورت غیرفعال بودن احراز هویت اجازه باز کردن Funnel را نمی‌دهد. توکن‌ها با SHA-256 هش و با <code dir="ltr">timingSafeEqual</code> بررسی می‌شوند و استاندارد OAuth 2.1 نیز فعال است.
+- **حداقل دسترسی:** تا جای ممکن از دسترسی <code dir="ltr">read</code> یا <code dir="ltr">read,write</code> استفاده کنید و برای دسترسی‌های موقت از فلگ <code dir="ltr">--ttl</code> بهره ببرید.
+- **محافظت از اطلاعات حساس:** هرگز توکن‌ها و فایل‌های <code dir="ltr">~/.mcpx/config.json</code>، <code dir="ltr">~/.mcpx/registry.json</code>، <code dir="ltr">~/.mcpx/oauth.json</code> یا محتوای پوشه <code dir="ltr">~/.mcpx/secrets/</code> را منتشر نکنید. در صورت افشای توکن بلافاصله <code dir="ltr">mcpx rotate</code>، <code dir="ltr">mcpx pause</code> یا <code dir="ltr">mcpx down</code> را اجرا کنید.
+- **سندباکس فایل‌سیستم:** ریشه درایوها و WSL، پوشه تنظیمات و پکیج، مسیرهای مطلق، خروج از ریشه با <code dir="ltr">..</code> یا symlink، پوشه <code dir="ltr">.git/</code>، فایل‌های محیطی <code dir="ltr">.env</code> (به‌جز نمونه‌ها)، کلیدهای SSH و پسوندهای <code dir="ltr">.pem</code>، <code dir="ltr">.key</code>، <code dir="ltr">.pfx</code>، <code dir="ltr">.p12</code>، <code dir="ltr">.jks</code> و <code dir="ltr">.sqlite</code> مسدود هستند.
+- **حذف ایمن:** ابزار <code dir="ltr">delete_file</code> به جای حذف دائمی، فایل را به پوشه <code dir="ltr">~/.mcpx/.trash/</code> منتقل می‌کند.
+- **کنترل ترمینال و نرخ درخواست:** دستورات با <code dir="ltr">shell: false</code>، بدون ارث‌بری متغیرهای محیطی اضافه و بر اساس لیست مجاز اجرا می‌شوند. محدودیت پیش‌فرض ۱۲۰ درخواست در دقیقه و ثبت کامل رویدادها در <code dir="ltr">~/.mcpx/logs/audit.jsonl</code> فعال است.
 
 ---
 
 ## عیب‌یابی
 
-- ابتدا `mcpx doctor` را اجرا کنید تا مشکل شبکه خروجی Node از وضعیت `tailscaled` تفکیک شود.
-- اگر اتصال مستقیم پشت پروکسی تایم‌اوت می‌خورد، مقدار `proxy` را روی آدرس دستی یا `auto` قرار دهید.
-- نمایش پیام `Method not allowed` در مرورگر روی `/mcp/<slug>` طبیعی است، چون MCP با درخواست `POST` کار می‌کند؛ در مرورگر مسیر `/health` را تست کنید.
-- اگر Tailscale در WSL 2 پیدا نشد، می‌توانید مسیر آن را با `MCPX_TAILSCALE_BIN` یا فیلد `tailscale.binaryPath` مشخص کنید.
-- برای بررسی درخواست‌های ردشده از `mcpx logs <slug>` استفاده کنید.
+- ابتدا <code dir="ltr">mcpx doctor</code> را اجرا کنید تا مشکل شبکه خروجی Node از وضعیت <code dir="ltr">tailscaled</code> تفکیک شود.
+- اگر اتصال مستقیم پشت پروکسی تایم‌اوت می‌خورد، مقدار <code dir="ltr">proxy</code> را روی آدرس دستی یا <code dir="ltr">auto</code> قرار دهید.
+- نمایش پیام <code dir="ltr">Method not allowed</code> در مرورگر روی <code dir="ltr">/mcp/&lt;slug&gt;</code> طبیعی است، چون MCP با درخواست <code dir="ltr">POST</code> کار می‌کند؛ در مرورگر مسیر <code dir="ltr">/health</code> را تست کنید.
+- اگر Tailscale در WSL 2 پیدا نشد، می‌توانید مسیر آن را با متغیر <code dir="ltr">MCPX_TAILSCALE_BIN</code> یا فیلد <code dir="ltr">tailscale.binaryPath</code> مشخص کنید.
+- برای بررسی درخواست‌های ردشده از <code dir="ltr">mcpx logs &lt;slug&gt;</code> استفاده کنید.
 
 نمونه کامل فایل تنظیمات در [config.example.json](../config.example.json) موجود است.
 

@@ -27,7 +27,7 @@ Coding agents like **Antigravity**, **Codex**, and **Claude Code** are great for
 ## Requirements
 
 - **Node.js** `>= 20.0.0`
-- **Optional:** [Tailscale](https://tailscale.com/download) (only if you want public HTTPS via Tailscale Funnel)
+- **[Tailscale](https://tailscale.com/download)** — required to expose your local MCP endpoints over HTTPS to Gemini, ChatGPT, and Claude *(not auto-installed; `local` and `custom` reverse-proxy modes are available for advanced setups)*
 
 ## Installation
 
@@ -156,9 +156,9 @@ Configure `mode` in `~/.mcpx/config.json` or with `mcpx config --mode <mode>`:
 
 | Mode | Behavior | Auth Default |
 | --- | --- | --- |
-| `tailscale` | Default. Optional Tailscale Funnel HTTPS (`443`, `8443`, or `10000`). | Required (ON) |
-| `local` | Binds to `127.0.0.1` only. No Tailscale required. | ON (configurable) |
-| `custom` | Behind your own reverse proxy (Nginx, Caddy, Cloudflare Tunnel, etc.). | Required (ON) |
+| `tailscale` | Default. Exposes your Hub over public HTTPS via Tailscale Funnel (`443`, `8443`, or `10000`). | Required (ON) |
+| `local` | Binds to `127.0.0.1` only (for local debugging). | ON (configurable) |
+| `custom` | Advanced: behind your own reverse proxy (Nginx, Caddy, Cloudflare Tunnel, etc.). | Required (ON) |
 
 ---
 
@@ -186,7 +186,7 @@ At startup, `mcpx` logs the resolved proxy source transparently (`direct`, `from
 
 | Command | Description |
 | --- | --- |
-| `mcpx init` | One-time interactive wizard for `~/.mcpx/config.json`, proxy, and optional Tailscale |
+| `mcpx init` | One-time interactive wizard for `~/.mcpx/config.json`, proxy, and Tailscale check |
 | `mcpx doctor` | Check Node, config, secrets permissions, outbound HTTPS, Tailscale, and Hub health |
 | `mcpx add [dir]` | Register a project (`-n`, `-w`, `-p`, `--perms`, `--no-sail`, `--ttl`) |
 | `mcpx list [--json]` | List registered endpoints (without raw tokens) |
