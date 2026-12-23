@@ -27,15 +27,13 @@ Coding agents like **Antigravity**, **Codex**, and **Claude Code** are great for
 ## Requirements
 
 - **Node.js** `>= 20.0.0`
-- **[Tailscale](https://tailscale.com/download)** — required to expose your local MCP endpoints over HTTPS to Gemini, ChatGPT, and Claude *(not auto-installed; `local` and `custom` reverse-proxy modes are available for advanced setups)*
+- **[Tailscale](https://tailscale.com/download)**
 
 ## Installation
 
 ```bash
 npm install -g @mehrh/mcpx
 ```
-
-There is no `postinstall` script — Tailscale is never downloaded or installed automatically.
 
 All configuration and runtime files live outside the package in `~/.mcpx/` (override with `MCPX_HOME`):
 

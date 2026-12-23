@@ -27,11 +27,9 @@
 ## پیش‌نیازها
 
 - نسخه ۲۰ یا بالاتر **Node.js**
-- **[Tailscale](https://tailscale.com/download)** — برای رساندن چت‌های ابری مثل Gemini، ChatGPT و Claude به سیستم لوکال شما از طریق HTTPS عمومی **لازم است** (خودکار نصب نمی‌شود).
+- **[Tailscale](https://tailscale.com/download)**
 
 ## نصب
-
-این پکیج هیچ اسکریپت نصب خودکاری ندارد و Tailscale را بدون اجازه شما دانلود یا نصب نمی‌کند.
 
 </div>
 
