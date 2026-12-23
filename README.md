@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/assets/banner.jpg" alt="mcpx banner" width="560" />
+<img src="https://raw.githubusercontent.com/MehrshadDev/mcpx/main/docs/assets/banner.jpg" alt="mcpx banner" width="560" />
 
 # mcpx
 
@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20.0.0-339933.svg)](https://nodejs.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20WSL%202-3b82f6.svg)](#windows--wsl-2)
 
-**[English](./README.md)** · **[فارسی](./docs/README.fa.md)**
+**[English](./README.md)** · **[فارسی](https://github.com/MehrshadDev/mcpx/blob/main/docs/README.fa.md)**
 
 </div>
 
