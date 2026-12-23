@@ -2,7 +2,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { logAudit } from "../core/audit.js";
 import { isAuthRequired, loadConfig } from "../core/config.js";
-import { getBaseUrl, verifyOAuthAccessToken } from "../core/oauth.js";
+import { getBaseUrl, verifyOAuthAccessTokenDetailed } from "../core/oauth.js";
 import { formatProxySummary, type EffectiveProxy, resolveEffectiveProxySync } from "../core/proxy.js";
 import {
   getEndpointUrl,
@@ -117,15 +117,22 @@ export function startHubServer(options?: {
     if (authRequired) {
       const staticOk = Boolean(token && verifyProjectToken(project, token));
       const globalKeyOk = Boolean(token && verifyGlobalApiKey(config, token));
-      const oauthOk = Boolean(token && verifyOAuthAccessToken(token, slug, project.tokenHash));
+      const oauthRes = token
+        ? verifyOAuthAccessTokenDetailed(token, slug, project.tokenHash)
+        : { ok: false as const, reason: "not_oauth" as const };
 
-      if (!token || (!staticOk && !globalKeyOk && !oauthOk)) {
+      if (!token || (!staticOk && !globalKeyOk && !oauthRes.ok)) {
         const baseUrl = getBaseUrl(config.publicUrl, config.host, config.port);
         const metaPath = SLUG_RE.test(slug)
           ? `/.well-known/oauth-protected-resource/mcp/${slug}`
           : "/.well-known/oauth-protected-resource";
         res.setHeader("WWW-Authenticate", `Bearer realm="mcpx", resource_metadata="${baseUrl}${metaPath}"`);
-        logAudit(slug, "auth", "denied", { reason: "invalid_credentials" });
+        const reason = !token
+          ? "missing_token"
+          : !oauthRes.ok && oauthRes.reason !== "not_oauth"
+            ? oauthRes.reason
+            : "invalid_token";
+        logAudit(slug, "auth", "denied", { reason });
         res.status(401).json({ error: "Unauthorized" });
         return;
       }

@@ -1,11 +1,20 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { ensureRuntimeDirs, OAUTH_FILE } from "./paths.js";
-const ACCESS_TOKEN_TTL_MS = 3600 * 1000;
-const REFRESH_TOKEN_TTL_MS = 30 * 24 * 3600 * 1000;
+function readPositiveEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : fallback;
+}
+
+const ACCESS_TOKEN_TTL_MS = Math.floor(readPositiveEnv("MCPX_OAUTH_ACCESS_TTL_HOURS", 30 * 24) * 3600 * 1000);
+const REFRESH_TOKEN_TTL_MS = Math.floor(readPositiveEnv("MCPX_OAUTH_REFRESH_TTL_DAYS", 90) * 24 * 3600 * 1000);
+const REFRESH_GRACE_MS = 10 * 60 * 1000;
 const AUTH_CODE_TTL_MS = 5 * 60 * 1000;
 const PENDING_AUTH_TTL_MS = 10 * 60 * 1000;
 const MAX_CLIENTS = 100;
+const MAX_TOKENS_PER_CLIENT_SLUG = 5;
 
 export type TokenAuthMethod = "none" | "client_secret_post" | "client_secret_basic";
 
@@ -89,30 +98,75 @@ function loadStore(): OAuthStore {
   if (!fs.existsSync(OAUTH_FILE)) {
     return { clients: {}, tokens: [] };
   }
-  try {
-    const raw = JSON.parse(fs.readFileSync(OAUTH_FILE, "utf8")) as Partial<OAuthStore>;
-    return {
-      clients: raw.clients && typeof raw.clients === "object" ? raw.clients : {},
-      tokens: Array.isArray(raw.tokens) ? raw.tokens : [],
-    };
-  } catch {
-    return { clients: {}, tokens: [] };
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(OAUTH_FILE, "utf8")) as Partial<OAuthStore>;
+      return {
+        clients: raw.clients && typeof raw.clients === "object" ? raw.clients : {},
+        tokens: Array.isArray(raw.tokens) ? raw.tokens : [],
+      };
+    } catch (err) {
+      lastErr = err;
+      const code = (err as { code?: string }).code;
+      if (code === "ENOENT") return { clients: {}, tokens: [] };
+      const waitEnd = Date.now() + 25;
+      while (Date.now() < waitEnd) {}
+    }
   }
+  throw new Error(
+    `Failed to read OAuth store (${OAUTH_FILE}): ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`
+  );
 }
 
 function saveStore(store: OAuthStore): void {
   ensureRuntimeDirs();
   const now = Date.now();
-  store.tokens = store.tokens.filter((t) => t.refreshExpiresAt > now);
+  const alive = store.tokens.filter((t) => t.refreshExpiresAt > now || t.accessExpiresAt > now);
+  const grouped = new Map<string, OAuthTokenRecord[]>();
+  for (const t of alive) {
+    const key = `${t.clientId}::${t.slug}`;
+    const list = grouped.get(key) ?? [];
+    list.push(t);
+    grouped.set(key, list);
+  }
+  const kept: OAuthTokenRecord[] = [];
+  for (const list of grouped.values()) {
+    list.sort((a, b) => b.accessExpiresAt - a.accessExpiresAt);
+    kept.push(...list.slice(0, MAX_TOKENS_PER_CLIENT_SLUG));
+  }
+  store.tokens = kept;
+
   const clientEntries = Object.entries(store.clients);
   if (clientEntries.length > MAX_CLIENTS) {
     clientEntries.sort((a, b) => a[1].createdAt - b[1].createdAt);
     const keep = clientEntries.slice(clientEntries.length - MAX_CLIENTS);
     store.clients = Object.fromEntries(keep);
   }
-  const tmpFile = `${OAUTH_FILE}.${process.pid}.tmp`;
+  const tmpFile = `${OAUTH_FILE}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2) + "\n", "utf8");
-  fs.renameSync(tmpFile, OAUTH_FILE);
+  let renamed = false;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      fs.renameSync(tmpFile, OAUTH_FILE);
+      renamed = true;
+      break;
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES") break;
+      const waitEnd = Date.now() + 25;
+      while (Date.now() < waitEnd) {}
+    }
+  }
+  if (!renamed) {
+    try {
+      fs.copyFileSync(tmpFile, OAUTH_FILE);
+      fs.unlinkSync(tmpFile);
+    } catch {
+      try { fs.unlinkSync(tmpFile); } catch {}
+      throw new Error(`Failed to persist OAuth store (${OAUTH_FILE}).`);
+    }
+  }
   if (process.platform !== "win32") {
     try {
       fs.chmodSync(OAUTH_FILE, 0o600);
@@ -288,22 +342,41 @@ export function issueTokenPair(params: {
   };
 }
 
+export type OAuthVerifyResult =
+  | { ok: true }
+  | { ok: false; reason: "not_oauth" | "token_not_found" | "wrong_slug" | "oauth_expired" | "project_token_rotated" };
+
+export function verifyOAuthAccessTokenDetailed(
+  rawToken: string,
+  slug: string,
+  expectedTokenHash: string
+): OAuthVerifyResult {
+  if (!rawToken.startsWith("mcpxo_")) return { ok: false, reason: "not_oauth" };
+  const providedHash = sha256Hex(rawToken);
+  const now = Date.now();
+  const store = loadStore();
+  let matched: OAuthTokenRecord | null = null;
+  for (const rec of store.tokens) {
+    if (safeEqualHex(rec.accessTokenHash, providedHash)) {
+      matched = rec;
+      break;
+    }
+  }
+  if (!matched) return { ok: false, reason: "token_not_found" };
+  if (matched.slug !== slug) return { ok: false, reason: "wrong_slug" };
+  if (matched.accessExpiresAt <= now) return { ok: false, reason: "oauth_expired" };
+  if (!safeEqualHex(matched.boundTokenHash, expectedTokenHash)) {
+    return { ok: false, reason: "project_token_rotated" };
+  }
+  return { ok: true };
+}
+
 export function verifyOAuthAccessToken(
   rawToken: string,
   slug: string,
   expectedTokenHash: string
 ): boolean {
-  if (!rawToken.startsWith("mcpxo_")) return false;
-  const providedHash = sha256Hex(rawToken);
-  const now = Date.now();
-  const store = loadStore();
-  for (const rec of store.tokens) {
-    if (rec.accessExpiresAt <= now) continue;
-    if (rec.slug !== slug) continue;
-    if (!safeEqualHex(rec.accessTokenHash, providedHash)) continue;
-    return safeEqualHex(rec.boundTokenHash, expectedTokenHash);
-  }
-  return false;
+  return verifyOAuthAccessTokenDetailed(rawToken, slug, expectedTokenHash).ok;
 }
 
 export function findRefreshTokenRecord(
@@ -331,9 +404,16 @@ export function rotateRefreshTokenRecord(
   const refreshToken = "mcpxr_" + crypto.randomBytes(28).toString("hex");
 
   const store = loadStore();
-  store.tokens = store.tokens.filter(
-    (t) => !safeEqualHex(t.refreshTokenHash, oldRecord.refreshTokenHash)
-  );
+  const graceUntil = now + REFRESH_GRACE_MS;
+  store.tokens = store.tokens.map((t) => {
+    if (!safeEqualHex(t.refreshTokenHash, oldRecord.refreshTokenHash)) return t;
+    // Keep previous token pair briefly valid so concurrent or slow-to-update MCP clients do not hit immediate 401s.
+    return {
+      ...t,
+      accessExpiresAt: graceUntil,
+      refreshExpiresAt: Math.min(t.refreshExpiresAt, graceUntil),
+    };
+  });
   store.tokens.push({
     accessTokenHash: sha256Hex(accessToken),
     refreshTokenHash: sha256Hex(refreshToken),
