@@ -22,12 +22,13 @@ import {
   testNodeOutboundConnectivity,
 } from "../core/proxy.js";
 import { isProjectActive, loadRegistry } from "../core/registry.js";
+import { renderHeader, ui } from "../core/ui.js";
 
 function mark(status: "ok" | "warn" | "fail" | "info"): string {
-  if (status === "ok") return "[OK]";
-  if (status === "warn") return "[WARN]";
-  if (status === "fail") return "[FAIL]";
-  return "[INFO]";
+  if (status === "ok") return ui.okBadge();
+  if (status === "warn") return ui.warnBadge();
+  if (status === "fail") return ui.failBadge();
+  return ui.infoBadge();
 }
 
 function checkPosixMode(targetPath: string, expectedOctal: number): string | null {
@@ -48,11 +49,10 @@ export async function runDoctorCommand(): Promise<number> {
   const wsl = isWslEnvironment();
 
   console.log("");
-  console.log("mcpx doctor");
-  console.log("===========");
+  console.log(renderHeader("mcpx doctor", "diagnostics"));
 
   // 1. System & Runtime
-  console.log("\n1. System & Runtime");
+  console.log(`\n${ui.section("1. System & Runtime")}`);
   const nodeMajor = Number(process.versions.node.split(".")[0]);
   console.log(
     `  ${mark(nodeMajor >= 20 ? "ok" : "warn")} Node.js        : v${process.versions.node}${nodeMajor < 20 ? " (Node >= 20 recommended)" : ""}`
@@ -61,7 +61,7 @@ export async function runDoctorCommand(): Promise<number> {
   console.log(`  ${mark("info")} MCPX_HOME      : ${MCPX_HOME}`);
 
   // 2. Config, Registry & Secrets Permissions
-  console.log("\n2. Configuration & Security");
+  console.log(`\n${ui.section("2. Configuration & Security")}`);
   let config;
   try {
     config = loadConfig();
@@ -116,7 +116,7 @@ export async function runDoctorCommand(): Promise<number> {
   }
 
   // 3. Node / mcpx Outbound Network (independent of tailscaled)
-  console.log("\n3. Node/mcpx Outbound Network (independent of tailscaled)");
+  console.log(`\n${ui.section("3. Node/mcpx Outbound Network (independent of tailscaled)")}`);
   const sysEnv = readSystemProxyEnv();
   console.log(
     `  ${mark("info")} Config proxy   : ${config.proxy}`
@@ -155,7 +155,7 @@ export async function runDoctorCommand(): Promise<number> {
   }
 
   // 4. Tailscale Status (separate from Node)
-  console.log("\n4. Tailscale Status (separate from Node/mcpx)");
+  console.log(`\n${ui.section("4. Tailscale Status (separate from Node/mcpx)")}`);
   const funnelPort = resolveFunnelPort(config.publicUrl, undefined, config.tailscale.funnelPort);
   const ts = await getTailscaleStatus(
     effectiveProxy.url,
@@ -184,7 +184,7 @@ export async function runDoctorCommand(): Promise<number> {
   }
 
   // 5. Local Hub Health
-  console.log("\n5. Local Hub Server");
+  console.log(`\n${ui.section("5. Local Hub Server")}`);
   const health = await testLocalHubHealth(config.host, config.port, 1500);
   if (health.ok) {
     console.log(`  ${mark("ok")} Hub /health    : http://${config.host}:${config.port}/health responding`);
@@ -194,6 +194,12 @@ export async function runDoctorCommand(): Promise<number> {
     );
   }
 
+  console.log("");
+  console.log(
+    hasErrors
+      ? `  ${ui.red("Result:")} Issues detected — review ${ui.failBadge()} items above.`
+      : `  ${ui.green("Result:")} Core checks passed.`
+  );
   console.log("");
   return hasErrors ? 1 : 0;
 }

@@ -14,6 +14,7 @@ import {
 } from "../core/registry.js";
 import { createGscMcpServer, registerGscTools } from "../tools/gscTools.js";
 import { createProjectMcpServer } from "../tools/registerTools.js";
+import { renderHeader, ui } from "../core/ui.js";
 import { registerOAuthRoutes } from "./oauthRoutes.js";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,48}[a-z0-9]?$/i;
@@ -209,17 +210,24 @@ export function startHubServer(options?: {
     const reg = loadRegistry();
     const activeProjects = Object.values(reg.projects).filter((p) => isProjectActive(p).active);
     const authOn = isAuthRequired(cfg);
-    console.log(`\nmcpx Hub running at http://${host}:${port}`);
-    console.log(`  Mode             : ${cfg.mode}`);
-    if (cfg.publicUrl) console.log(`  Public base URL  : ${cfg.publicUrl}`);
-    console.log(`  Outbound proxy   : ${formatProxySummary(effectiveProxy)}`);
-    console.log(`  Authentication   : ${authOn ? "enabled (Bearer Token / API Key + OAuth 2.1 PKCE S256)" : "DISABLED (WARNING: local only!)"}`);
-    console.log(`  Active endpoints : ${activeProjects.length}`);
+    console.log("");
+    console.log(renderHeader("mcpx hub", `http://${host}:${port}`));
+    console.log(`  ${ui.key("Mode", 17)} ${ui.cyan(cfg.mode)}`);
+    if (cfg.publicUrl) console.log(`  ${ui.key("Public base URL", 17)} ${ui.green(cfg.publicUrl)}`);
+    console.log(`  ${ui.key("Outbound proxy", 17)} ${formatProxySummary(effectiveProxy)}`);
+    console.log(
+      `  ${ui.key("Authentication", 17)} ${
+        authOn
+          ? ui.green("enabled (Bearer / API Key + OAuth 2.1 PKCE S256)")
+          : ui.red("DISABLED (WARNING: local only!)")
+      }`
+    );
+    console.log(`  ${ui.key("Active endpoints", 17)} ${ui.bold(String(activeProjects.length))}`);
     for (const p of activeProjects) {
-      const extra = p.linkedGsc && p.linkedGsc.length > 0 ? ` +gsc:[${p.linkedGsc.join(", ")}]` : "";
-      console.log(`    - ${p.slug} (${p.profile}${extra}) -> ${getEndpointUrl(cfg, p.slug)}`);
+      const extra = p.linkedGsc && p.linkedGsc.length > 0 ? ui.dim(` +gsc:[${p.linkedGsc.join(", ")}]`) : "";
+      console.log(`    ${ui.green("\u25cf")} ${ui.boldCyan(p.slug)} ${ui.dim(`(${p.profile})`)}${extra} ${ui.dim("->")} ${getEndpointUrl(cfg, p.slug)}`);
     }
-    console.log("\nPress Ctrl+C to stop.\n");
+    console.log(`\n${ui.dim("Press Ctrl+C to stop.")}\n`);
   });
 
   const shutdown = () => {

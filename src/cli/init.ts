@@ -21,6 +21,7 @@ import {
   resolveTailscaleBin,
   testNodeOutboundConnectivity,
 } from "../core/proxy.js";
+import { renderHeader, ui } from "../core/ui.js";
 
 export interface InitOptions {
   nonInteractive?: boolean;
@@ -45,12 +46,11 @@ export async function runInitCommand(opts: InitOptions): Promise<void> {
 
   try {
     console.log("");
-    console.log("mcpx Hub Setup Wizard");
-    console.log("---------------------");
-    console.log(`Config directory : ${MCPX_HOME}`);
-    console.log(`Config file      : ${CONFIG_FILE}${existed ? " (existing config loaded)" : " (new)"}`);
+    console.log(renderHeader("mcpx init", "hub setup wizard"));
+    console.log(`  ${ui.key("Config directory", 18)} ${MCPX_HOME}`);
+    console.log(`  ${ui.key("Config file", 18)} ${CONFIG_FILE}${existed ? ui.dim(" (existing config loaded)") : ui.green(" (new)")}`);
     if (isWslEnvironment()) {
-      console.log("Environment      : WSL 2 detected");
+      console.log(`  ${ui.key("Environment", 18)} ${ui.cyan("WSL 2 detected")}`);
     }
     console.log("");
 
@@ -178,10 +178,10 @@ export async function runInitCommand(opts: InitOptions): Promise<void> {
 
     // 5. Save config
     saveConfig(config);
-    console.log(`\nSaved config to ${CONFIG_FILE}`);
-    console.log(`  Mode           : ${config.mode}`);
-    console.log(`  Local Hub      : http://${config.host}:${config.port}`);
-    console.log(`  Outbound Proxy : ${formatProxySummary(effectiveProxy)}`);
+    console.log(`\n${ui.okBadge()} Saved config to ${ui.bold(CONFIG_FILE)}`);
+    console.log(`  ${ui.key("Mode")} ${ui.cyan(config.mode)}`);
+    console.log(`  ${ui.key("Local Hub")} http://${config.host}:${config.port}`);
+    console.log(`  ${ui.key("Outbound Proxy")} ${formatProxySummary(effectiveProxy)}`);
     console.log(
       `  Auth           : ${
         mode === "local"
@@ -238,13 +238,13 @@ export async function runInitCommand(opts: InitOptions): Promise<void> {
       }
     }
 
-    console.log("\nNext steps:");
-    console.log("  1. Check your setup     : mcpx doctor");
-    console.log("  2. Register a project   : mcpx add <project-dir>");
+    console.log(`\n${ui.section("Next steps")}`);
+    console.log(`  1. Check your setup     : ${ui.boldCyan("mcpx doctor")}`);
+    console.log(`  2. Register a project   : ${ui.boldCyan("mcpx add <project-dir>")}`);
     console.log(
       mode === "tailscale"
-        ? "  3. Start Hub + Funnel   : mcpx up   (or local-only: mcpx start)"
-        : "  3. Start local Hub      : mcpx start"
+        ? `  3. Start Hub + Funnel   : ${ui.boldCyan("mcpx up")}   ${ui.dim("(or local-only: mcpx start)")}`
+        : `  3. Start local Hub      : ${ui.boldCyan("mcpx start")}`
     );
     console.log("");
   } finally {

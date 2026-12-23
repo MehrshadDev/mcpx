@@ -55,6 +55,7 @@ import {
   type Permission,
 } from "../core/registry.js";
 import { startHubServer } from "../server/hub.js";
+import { renderHeader, ui } from "../core/ui.js";
 import { runDoctorCommand } from "./doctor.js";
 import { runInitCommand } from "./init.js";
 
@@ -69,7 +70,7 @@ program.addHelpCommand(false);
 
 program
   .command("help")
-  .description("Show full documentation and command reference")
+  .description("Show concise CLI command reference")
   .argument("[command]", "Show detailed CLI options for a specific command")
   .action((cmdName?: string) => {
     if (cmdName) {
@@ -426,27 +427,21 @@ program
       return;
     }
 
-    const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
-    const paint = (code: string, text: string) =>
-      useColor ? `\x1b[${code}m${text}\x1b[0m` : text;
-
     const activeCount = ordered.filter((p) => isProjectActive(p).active).length;
     const baseUrl = getHubBaseUrl(config);
 
     console.log("");
-    console.log(
-      `${paint("1", "mcpx endpoints")}  ${paint("2", `(${activeCount} active / ${ordered.length} total)`)}`
-    );
-    console.log(`${paint("2", "Base URL :")} ${baseUrl}`);
-    console.log(paint("2", "\u2500".repeat(60)));
+    console.log(renderHeader("mcpx endpoints", `${activeCount} active / ${ordered.length} total`));
+    console.log(`  ${ui.key("Base URL", 10)} ${ui.green(baseUrl)}`);
+    console.log(`  ${ui.rule(58)}`);
 
     for (const p of ordered) {
       const state = isProjectActive(p);
       const statusLabel = state.active ? "ACTIVE" : (state.reason ?? "INACTIVE").toUpperCase();
-      const dot = state.active ? paint("32", "\u25cf") : paint("33", "\u25cb");
+      const dot = state.active ? ui.green("\u25cf") : ui.yellow("\u25cb");
       const badge = state.active
-        ? paint("32", `[${statusLabel}]`)
-        : paint("33", `[${statusLabel}]`);
+        ? ui.green(`[${statusLabel}]`)
+        : ui.yellow(`[${statusLabel}]`);
 
       const runtime = runtimeTag(p);
       const typeLine =
@@ -462,18 +457,18 @@ program
             : p.rootPath;
 
       console.log("");
-      console.log(`${dot} ${paint("1;36", p.slug)}  ${badge}`);
-      console.log(`  ${paint("2", "Type     :")} ${typeLine}`);
+      console.log(`  ${dot} ${ui.boldCyan(p.slug)}  ${badge}`);
+      console.log(`    ${ui.key("Type", 10)} ${typeLine}`);
       console.log(
-        `  ${paint("2", "Perms    :")} ${p.permissions.join(", ")}  ${paint("2", "|")}  ${paint("2", "Token:")} ${p.tokenPreview}`
+        `    ${ui.key("Perms", 10)} ${p.permissions.join(", ")}  ${ui.dim("|")}  ${ui.dim("Token:")} ${p.tokenPreview}`
       );
-      console.log(`  ${paint("2", "Target   :")} ${target}`);
-      console.log(`  ${paint("2", "Endpoint :")} ${getEndpointUrl(config, p.slug)}`);
+      console.log(`    ${ui.key("Target", 10)} ${target}`);
+      console.log(`    ${ui.key("Endpoint", 10)} ${getEndpointUrl(config, p.slug)}`);
       if (p.linkedGsc && p.linkedGsc.length > 0) {
-        console.log(`  ${paint("2", "LinkedGSC:")} ${p.linkedGsc.join(", ")}`);
+        console.log(`    ${ui.key("LinkedGSC", 10)} ${p.linkedGsc.join(", ")}`);
       }
       if (p.expiresAt) {
-        console.log(`  ${paint("2", "Expires  :")} ${p.expiresAt}`);
+        console.log(`    ${ui.key("Expires", 10)} ${p.expiresAt}`);
       }
     }
     console.log("");
@@ -622,22 +617,26 @@ program
       config.tailscale.binaryPath
     );
 
-    console.log(`Mode           : ${config.mode}`);
-    console.log(`Local Hub Addr : http://${config.host}:${config.port}`);
+    console.log("");
+    console.log(renderHeader("mcpx status", config.mode));
+    console.log(`  ${ui.key("Local Hub Addr")} http://${config.host}:${config.port}`);
     console.log(
-      `Proxy Config   : ${config.proxy} -> ${formatProxySummary(effectiveProxy)}${
-        effectiveProxy.url ? ` (${proxyOk ? "reachable" : "NOT reachable"})` : ""
+      `  ${ui.key("Proxy Config")} ${config.proxy} ${ui.dim("->")} ${formatProxySummary(effectiveProxy)}${
+        effectiveProxy.url ? ` ${proxyOk ? ui.green("(reachable)") : ui.yellow("(NOT reachable)")}` : ""
       }`
     );
-    console.log(`Auth Required  : ${isAuthRequired(config) ? "yes" : "NO"}`);
-    console.log(`Funnel Port    : ${funnelPort}`);
-    console.log(`Tailscale CLI  : ${ts.installed ? ts.binary : "NOT installed"}`);
+    console.log(`  ${ui.key("Auth Required")} ${isAuthRequired(config) ? ui.green("yes") : ui.red("NO")}`);
+    console.log(`  ${ui.key("Funnel Port")} ${funnelPort}`);
+    console.log(`  ${ui.key("Tailscale CLI")} ${ts.installed ? ts.binary : ui.yellow("NOT installed")}`);
     if (ts.installed) {
-      console.log(`Tailscale State: ${ts.backendState ?? "unknown"}${ts.error ? ` (${ts.error})` : ""}`);
-      if (ts.publicUrl) console.log(`Tailscale URL  : ${ts.publicUrl}`);
+      console.log(
+        `  ${ui.key("Tailscale State")} ${ts.running ? ui.green(ts.backendState ?? "Running") : ui.yellow(ts.backendState ?? "unknown")}${ts.error ? ui.dim(` (${ts.error})`) : ""}`
+      );
+      if (ts.publicUrl) console.log(`  ${ui.key("Tailscale URL")} ${ui.green(ts.publicUrl)}`);
     }
-    console.log(`Saved PublicURL: ${config.publicUrl ?? "(not set yet)"}`);
-    console.log(`Endpoints      : ${Object.keys(registry.projects).length}`);
+    console.log(`  ${ui.key("Saved PublicURL")} ${config.publicUrl ?? ui.dim("(not set yet)")}`);
+    console.log(`  ${ui.key("Endpoints")} ${ui.bold(String(Object.keys(registry.projects).length))}`);
+    console.log("");
   });
 
 program
