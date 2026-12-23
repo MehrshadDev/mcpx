@@ -1,0 +1,21 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "mode": "tailscale",
+  "publicUrl": null,
+  "proxy": "none",
+  "rateLimitPerMin": 120,
+  "auth": {
+    "requireToken": true,
+    "requireTokenOnPublic": true,
+    "apiKeyHash": null
+  },
+  "tailscale": {
+    "funnelPort": 8443,
+    "binaryPath": null
+  },
+  "gsc": {
+    "tokenUri": "https://oauth2.googleapis.com/token",
+    "apiBase": "https://searchconsole.googleapis.com"
+  }
+}

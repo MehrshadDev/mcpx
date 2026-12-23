@@ -1,0 +1,57 @@
+{
+  "name": "@mehrh/mcpx",
+  "version": "1.0.0",
+  "description": "Multi-project Remote MCP Hub CLI for Windows, Linux, and WSL 2 with optional Tailscale Funnel exposure, Bearer/OAuth 2.1 auth, and transparent proxy support.",
+  "type": "module",
+  "bin": {
+    "mcpx": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "config.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "dev": "tsx src/cli/index.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cli",
+    "remote-mcp",
+    "tailscale",
+    "funnel",
+    "wsl",
+    "oauth",
+    "search-console"
+  ],
+  "author": "mehrh",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "commander": "^15.1.0",
+    "diff": "^9.0.0",
+    "execa": "^10.2.1",
+    "express": "^5.3.0",
+    "fast-glob": "^3.3.3",
+    "ignore": "^7.0.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/diff": "^7.0.2",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
