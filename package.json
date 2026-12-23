@@ -1,6 +1,6 @@
 {
   "name": "@mehrh/mcpx",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Multi-project Remote MCP Hub CLI for Windows, Linux, and WSL 2 with optional Tailscale Funnel exposure, Bearer/OAuth 2.1 auth, and transparent proxy support.",
   "type": "module",
   "bin": {
